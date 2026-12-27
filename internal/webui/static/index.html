@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>AI-SteadyClash · 本地控制台</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="pulse" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 3-8h6"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></symbol>
+  <symbol id="forward" viewBox="0 0 24 24"><path d="m3 4 13 8-13 8zM20 4v16"/></symbol>
+  <symbol id="sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L3 10m0-6v6h6M4 13a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></symbol>
+  <symbol id="pc" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></symbol>
+  <symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<header>
+  <div class="wrap line">
+    <div class="logo"><svg><use href="#pulse"/></svg></div>
+    <h1>AI-SteadyClash</h1><span class="caption">本地控制台</span>
+    <span id="kernel" role="status">连接中</span>
+    <button id="settings" disabled><svg><use href="#sliders"/></svg>设置</button>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>请在浏览器中启用 JavaScript 以操作本地控制台。</noscript>
+  <p id="warning" role="alert" hidden></p>
+  <div class="overview">
+    <section class="hero">
+      <svg class="signal" viewBox="0 0 350 200" aria-hidden="true">
+        <defs>
+          <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#98eddc" opacity=".32"/></pattern>
+          <linearGradient id="fade"><stop stop-color="#58f0d2" stop-opacity="0"/><stop offset=".65" stop-color="#58f0d2"/><stop offset="1" stop-color="#58f0d2" stop-opacity=".4"/></linearGradient>
+        </defs>
+        <rect width="350" height="200" fill="url(#grid)"/>
+        <g fill="none" stroke="#6df3d8" opacity=".22">
+          <circle cx="220" cy="87" r="44"/><circle cx="220" cy="87" r="79"/><circle cx="220" cy="87" r="116"/>
+        </g>
+        <path d="M0 87H123L140 64 161 109 183 16 207 129 220 87H350" fill="none" stroke="url(#fade)" stroke-linejoin="round" stroke-width="2.5"/>
+        <circle cx="220" cy="87" r="13" fill="#79ffe0" opacity=".23"/><circle cx="220" cy="87" r="5" fill="#79ffe0"/>
+      </svg>
+      <div id="route">
+        <div class="line eyebrow"><svg><use href="#lock"/></svg>AI 出口 <b id="state">读取中</b></div>
+        <h2 id="location">正在连接本机</h2>
+        <bdi id="node">等待调度状态</bdi>
+        <div class="line actions">
+          <button id="next" class="primary" disabled title="切换成功后，原节点将冷却 30 分钟"><svg><use href="#forward"/></svg>换同区下一条</button>
+          <button id="retry" disabled><svg><use href="#pulse"/></svg>重新检测</button>
+        </div>
+        <div class="line stats">
+          <span id="activity">—</span>
+          <span>探测耗时 <strong id="latency">—</strong></span>
+          <span>锁定于 <strong id="since">—</strong></span>
+        </div>
+      </div>
+      <form id="setup" autocomplete="off" hidden>
+        <div class="line eyebrow"><svg><use href="#pulse"/></svg>首次使用</div>
+        <h2>添加 Clash 订阅</h2>
+        <label for="first">输入 HTTPS 订阅链接或本机 YAML 文件的完整路径</label>
+        <div class="line">
+          <input type="password" id="first" autocomplete="new-password" placeholder="https://…  或  D:\Clash\config.yaml" required>
+          <button class="primary" id="import">导入并启动</button>
+        </div>
+        <small>验证出口地区和双探针后，自动锁定可用节点。</small>
+      </form>
+    </section>
+    <section class="box mode">
+      <div class="line"><h2>流量接管</h2><code id="address">—</code></div>
+      <div class="line switchrow">
+        <svg><use href="#pc"/></svg>
+        <div><strong id="sysLabel">系统代理</strong><small>遵循 Windows 代理的应用</small></div>
+        <button class="switch" id="system" role="switch" aria-checked="false" aria-labelledby="sysLabel" disabled></button>
+      </div>
+      <div class="line switchrow">
+        <svg><use href="#shield"/></svg>
+        <div><strong id="tunLabel">安全 TUN</strong><small>排除本机回环，需管理员权限</small></div>
+        <button class="switch" id="tun" role="switch" aria-checked="false" aria-labelledby="tunLabel" disabled></button>
+      </div>
+      <small id="modeHint">等待内核启动</small>
+    </section>
+  </div>
+  <section class="line box countries">
+    <h2 class="line"><svg><use href="#globe"/></svg>锁定地区</h2>
+    <div class="line" id="regions" role="group" aria-label="地区策略"></div>
+    <small>自动模式按从左到右的顺序优选</small>
+  </section>
+  <section class="box candidates">
+    <div class="line tools">
+      <h2>节点体检 <span id="count"></span></h2>
+      <label class="line search"><svg><use href="#find"/></svg><input id="search" type="search" aria-label="搜索节点名或地区" placeholder="搜索节点或地区"></label>
+      <select id="filter" aria-label="按状态筛选"><option value="">所有状态</option><option value="ok">双探针通过</option><option value="failed">未通过</option><option value="waiting">尚未检测</option><option value="outside">地区不符</option><option value="cool">冷却中</option></select>
+      <button id="refresh" disabled><svg><use href="#sync"/></svg>更新订阅</button>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>节点名称</th><th>实际地区</th><th>OpenAI</th><th>Google AI</th><th>探测耗时</th><th>状态</th><th>最近检测</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="empty">正在读取节点</div>
+    <div id="pages" class="line" hidden><button id="prev">上一页</button><span id="page"></span><button id="more">下一页</button></div>
+  </section>
+  <footer class="line"><span>地区取自 ChatGPT 返回的 loc，探测耗时为整次检测用时。</span><span>关闭页面后，程序仍在系统托盘运行。</span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="title">
+  <form id="config" autocomplete="off">
+    <div class="line"><h2 id="title">订阅与设置</h2><button type="button" id="close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+    <label for="source">订阅链接或本地 YAML 路径</label>
+    <input type="password" id="source" autocomplete="new-password" placeholder="https://…  或  D:\Clash\config.yaml">
+    <small id="saved"></small>
+    <div class="fields">
+      <label>自动更新间隔（小时）<input id="hours" type="number" min="0" max="168" required><small>填 0 关闭，最多 168 小时</small></label>
+      <label>混合代理端口<input id="port" type="number" min="1024" max="65535" required><small>用于 HTTP 和 SOCKS</small></label>
+    </div>
+    <label for="order">允许地区与优先级</label>
+    <input id="order" required spellcheck="false" placeholder="US, SG, JP, TW">
+    <small>按优先级输入两位国家或地区码，以逗号分隔。禁用 HK、MO、CN、RU。</small>
+    <label for="lockTo">锁定地区</label><select id="lockTo"></select>
+    <label for="processes">追加 AI 进程</label>
+    <textarea id="processes" rows="2" spellcheck="false" placeholder="例如  agent.exe"></textarea>
+    <small>默认已包含 Antigravity.exe。每行一个 .exe 文件名，最多追加 64 个。</small>
+    <label class="line"><input type="checkbox" id="daily">日常分流组自动测速</label>
+    <small>仅影响普通流量。关闭后，日常分流组停止自动测速。</small>
+    <p id="formError" role="alert" hidden></p>
+    <div class="line bottom"><button type="button" id="cancel">取消</button><button id="save" class="primary">保存并应用</button></div>
+  </form>
+</dialog>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>
