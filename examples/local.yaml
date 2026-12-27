@@ -1,0 +1,4 @@
+# Local-only fixtures for validation. No Internet access or usable subscription.
+proxies:
+  - {name: "示例 A", type: http, server: 127.0.0.1, port: 31081}
+  - {name: "示例 B", type: socks5, server: 127.0.0.1, port: 31082}
